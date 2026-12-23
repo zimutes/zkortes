@@ -17,15 +17,15 @@ const IFACE = `<node>
     <method name="SaltarProximo"/>
   </interface>
 </node>`;
-const VALIDADE = 2 * GLib.USEC_PER_SEC;
+const VALIDADE = GLib.USEC_PER_SEC / 2;
 
 export default class SemFlash extends Extension {
     enable() {
         this._ate = 0;
         this._dono = null;
         this._vigia = Gio.DBus.session.watch_name(APP, Gio.BusNameWatcherFlags.NONE,
-            (_bus, _nome, dono) => (this._dono = dono),
-            () => (this._dono = null));
+            (_bus, _nome, dono) => this._mudarDono(dono),
+            () => this._mudarDono(null));
         this._dbus = Gio.DBusExportedObject.wrapJSObject(IFACE, this);
         this._dbus.export(Gio.DBus.session, PATH);
 
@@ -46,6 +46,12 @@ export default class SemFlash extends Extension {
         Gio.DBus.session.unwatch_name(this._vigia);
         this._vigia = 0;
         this._dono = null;
+    }
+
+    // Um aviso por gastar não passa para quem vier a seguir.
+    _mudarDono(dono) {
+        this._dono = dono;
+        this._ate = 0;
     }
 
     SaltarProximoAsync(_params, invocation) {
