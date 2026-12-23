@@ -1,4 +1,4 @@
-<h1 align="center">Rabisco</h1>
+<h1 align="center">zKortes</h1>
 
 <p align="center">
   <b>Snip part of the screen and scribble on it, for GNOME on Wayland.</b><br>
@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/editor.png" width="720" alt="Rabisco editor with an ellipse, a highlight, an arrow, some text and a censored code drawn over a screenshot">
+  <img src="docs/editor.png" width="720" alt="zKortes editor with an ellipse, a highlight, an arrow, some text and a censored code drawn over a screenshot">
 </p>
 
 ---
@@ -25,7 +25,7 @@
 1. Press **Super+S**. The screen freezes.
 2. **Drag** over the area, or **click two corners**. The editor opens straight away, with no
    button to press, and the image is already on the clipboard.
-3. Draw on it if you want, then press **Ctrl+C** to copy the annotated version.
+3. Draw on it if you want, then press **Ctrl+C** to copy the annotated version; the editor closes right after.
 
 <p align="center">
   <img src="docs/selection.png" width="720" alt="Choosing an area: the rest of the screen is dimmed and the size is shown">
@@ -46,7 +46,7 @@
 | 1 – 6 | colour |
 | + / − | thickness or text size |
 | Shift | straight lines, squares and circles |
-| Ctrl+C | copy the annotated image |
+| Ctrl+C | copy the annotated image and close the editor |
 | Ctrl+S / Ctrl+Shift+S | save / save as |
 | Ctrl+Z / Ctrl+Shift+Z | undo / redo |
 | N | new snip |
@@ -67,30 +67,33 @@ sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-4.0 gir1.2-adw-1 gir1.2-
 ```
 
 ```bash
-git clone https://github.com/zimutes/rabisco
-cd rabisco
+git clone https://github.com/zimutes/zkortes
+cd zkortes
 ./instalar.sh                                    # Super+S
-RABISCO_ATALHO='<Super><Shift>s' ./instalar.sh   # or another shortcut
+ZKORTES_ATALHO='<Super><Shift>s' ./instalar.sh   # or another shortcut
 ```
 
-It installs for the current user only, without root: a `rabisco` command, a menu entry, the
+It installs for the current user only, without root: a `zkortes` command, a menu entry, the
 shortcut, and a background process that starts with the session so that the shortcut is quick.
 Keep the folder, because the app runs from it. `./desinstalar.sh` undoes everything.
 
 - **Super+S** normally opens GNOME's quick settings, so the installer frees it.
+- **GNOME flashes the screen white** on every screenshot, and apps can't turn that off. A small shell
+  extension (`extensao/`) skips the flash for zKortes only, so other apps' screenshots still show it.
+  It loads the next time you log in, and needs GNOME 50. Without it, everything else still works.
 - **The first snip asks for permission** to take screenshots. Choose *Allow*. If you deny it,
-  Rabisco uses GNOME's own area selector instead. To be asked again:
+  zKortes uses GNOME's own area selector instead. To be asked again:
 
 ```bash
 gdbus call --session --dest org.freedesktop.impl.portal.PermissionStore \
   --object-path /org/freedesktop/impl/portal/PermissionStore \
   --method org.freedesktop.impl.portal.PermissionStore.DeletePermission \
-  screenshot screenshot pt.zimutes.Rabisco
+  screenshot screenshot pt.zimutes.zKortes
 ```
 
 ## Privacy
 
-No network access and no telemetry. GNOME hands the screenshot over as a file, and Rabisco deletes
+No network access and no telemetry. GNOME hands the screenshot over as a file, and zKortes deletes
 it as soon as it is loaded. Nothing else is written to disk unless you save it.
 
 ## License

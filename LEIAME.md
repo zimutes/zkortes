@@ -1,4 +1,4 @@
-<h1 align="center">Rabisco</h1>
+<h1 align="center">zKortes</h1>
 
 <p align="center">
   <b>Recorta parte do ecrã e rabisca por cima, no GNOME em Wayland.</b><br>
@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/editor.png" width="720" alt="Editor do Rabisco com uma elipse, um sublinhado, uma seta, texto e um código censurado por cima de uma captura">
+  <img src="docs/editor.png" width="720" alt="Editor do zKortes com uma elipse, um sublinhado, uma seta, texto e um código censurado por cima de uma captura">
 </p>
 
 ---
@@ -24,7 +24,7 @@
 1. Carrega em **Super+S**. O ecrã congela.
 2. **Arrasta** sobre a zona, ou **clica em dois cantos**. O editor abre logo, sem botão nenhum
    pelo meio, e a imagem já está na área de transferência.
-3. Risca por cima, se quiseres, e carrega em **Ctrl+C** para copiar a versão anotada.
+3. Risca por cima, se quiseres, e carrega em **Ctrl+C** para copiar a versão anotada; o editor fecha logo a seguir.
 
 <p align="center">
   <img src="docs/selection.png" width="720" alt="Escolha da zona: o resto do ecrã escurece e aparece o tamanho">
@@ -45,7 +45,7 @@
 | 1 – 6 | cor |
 | + / − | espessura ou tamanho do texto |
 | Shift | linhas direitas, quadrados e círculos |
-| Ctrl+C | copiar a imagem anotada |
+| Ctrl+C | copiar a imagem anotada e fechar o editor |
 | Ctrl+S / Ctrl+Shift+S | guardar / guardar como |
 | Ctrl+Z / Ctrl+Shift+Z | desfazer / refazer |
 | N | nova captura |
@@ -66,30 +66,34 @@ sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-4.0 gir1.2-adw-1 gir1.2-
 ```
 
 ```bash
-git clone https://github.com/zimutes/rabisco
-cd rabisco
+git clone https://github.com/zimutes/zkortes
+cd zkortes
 ./instalar.sh                                    # Super+S
-RABISCO_ATALHO='<Super><Shift>s' ./instalar.sh   # ou outro atalho
+ZKORTES_ATALHO='<Super><Shift>s' ./instalar.sh   # ou outro atalho
 ```
 
-Instala só para o utilizador atual, sem root: o comando `rabisco`, a entrada no menu, o atalho e
+Instala só para o utilizador atual, sem root: o comando `zkortes`, a entrada no menu, o atalho e
 um processo em segundo plano que arranca com a sessão, para o atalho responder depressa.
 Não apagues a pasta, porque a app corre a partir dela. `./desinstalar.sh` desfaz tudo.
 
 - **Super+S** abre normalmente as definições rápidas do GNOME, por isso o instalador liberta-o.
+- **O GNOME pisca o ecrã a branco** em todas as capturas, e as aplicações não o podem desligar. Uma
+  pequena extensão da shell (`extensao/`) salta o flash só no zKortes; as capturas das outras
+  aplicações continuam a piscar. Entra no início de sessão seguinte e precisa do GNOME 50. Sem ela,
+  o resto funciona na mesma.
 - **A primeira captura pede autorização** para capturar o ecrã. Escolhe *Permitir*. Se recusares,
-  o Rabisco usa a seleção do próprio GNOME. Para voltar a ser perguntado:
+  o zKortes usa a seleção do próprio GNOME. Para voltar a ser perguntado:
 
 ```bash
 gdbus call --session --dest org.freedesktop.impl.portal.PermissionStore \
   --object-path /org/freedesktop/impl/portal/PermissionStore \
   --method org.freedesktop.impl.portal.PermissionStore.DeletePermission \
-  screenshot screenshot pt.zimutes.Rabisco
+  screenshot screenshot pt.zimutes.zKortes
 ```
 
 ## Privacidade
 
-Sem acesso à rede e sem telemetria. O GNOME entrega a captura num ficheiro, que o Rabisco apaga
+Sem acesso à rede e sem telemetria. O GNOME entrega a captura num ficheiro, que o zKortes apaga
 assim que o carrega. Mais nada vai para o disco, a não ser que guardes.
 
 ## Licença

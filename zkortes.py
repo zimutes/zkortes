@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rabisco, by zimutek: captura uma parte do ecrã e deixa riscar ou escrever por cima.
+"""zKortes, by zimutek: captura uma parte do ecrã e deixa riscar ou escrever por cima.
 
 Feito para GNOME em Wayland e pensado para o touchpad do portátil:
   * o ecrã congela e escolhe-se a zona: ao largar, abre logo o editor, sem botões pelo meio;
@@ -9,10 +9,10 @@ Feito para GNOME em Wayland e pensado para o touchpad do portátil:
   * formas com clique no início e clique no fim, sem arrastar;
   * traço estabilizado e endireitado quando quase reto.
 
-Uso:  rabisco               captura (ou pede-a à instância que já está a correr)
-      rabisco --background  arranca residente, sem capturar (para o arranque da sessão)
-      rabisco --abrir F...  abre imagens existentes para anotar
-      rabisco --sair        termina a instância residente
+Uso:  zkortes               captura (ou pede-a à instância que já está a correr)
+      zkortes --background  arranca residente, sem capturar (para o arranque da sessão)
+      zkortes --abrir F...  abre imagens existentes para anotar
+      zkortes --sair        termina a instância residente
 """
 import gc
 import math
@@ -32,7 +32,7 @@ gi.require_version('PangoCairo', '1.0')
 from gi.repository import Adw, Gdk, Gio, GLib, GObject, Graphene, Gtk, Pango, PangoCairo, Xdp  # noqa: E402
 import cairo  # noqa: E402
 
-APP_ID = 'pt.zimutes.Rabisco'
+APP_ID = 'pt.zimutes.zKortes'
 
 COLORS = [
     ('Vermelho', (0.88, 0.11, 0.14)),
@@ -74,23 +74,23 @@ MODIFIER_KEYS = CTRL_KEYS | {
 
 HINT_SELECT = 'Arrasta, ou clica em dois cantos   ·   Enter: ecrã inteiro   ·   Esc: cancelar'
 HINT = ('Ctrl premido: desenha sem clicar   ·   Formas: clique no início e clique no fim   ·   '
-        'Shift: a direito   ·   Ctrl+C: copiar   ·   Ctrl+S: guardar   ·   Esc: fechar')
+        'Shift: a direito   ·   Ctrl+C: copiar e fechar   ·   Ctrl+S: guardar   ·   Esc: fechar')
 HINT_CLICK = 'Clique onde a forma acaba   ·   Shift: a direito   ·   Esc: cancelar'
 HINT_TEXT = 'Escreve   ·   Enter: termina   ·   Shift+Enter: nova linha   ·   Esc: cancelar'
 
 CSS = """
-.rb-tool { min-width: 38px; min-height: 38px; padding: 0 2px; }
-.rb-swatch { min-width: 30px; min-height: 30px; padding: 0; border-radius: 999px; }
-.rb-hint { font-size: 0.86em; padding: 5px 12px; }
-.rb-select { background: black; }
-.rb-select-hint { margin-top: 56px; padding: 9px 18px; border-radius: 999px;
+.zk-tool { min-width: 38px; min-height: 38px; padding: 0 2px; }
+.zk-swatch { min-width: 30px; min-height: 30px; padding: 0; border-radius: 999px; }
+.zk-hint { font-size: 0.86em; padding: 5px 12px; }
+.zk-select { background: black; }
+.zk-select-hint { margin-top: 56px; padding: 9px 18px; border-radius: 999px;
                   color: white; background-color: rgba(0, 0, 0, 0.75); }
-.rb-canvas { background-color: rgba(127, 127, 127, 0.12); }
+.zk-canvas { background-color: rgba(127, 127, 127, 0.12); }
 """
 
 
 def log(*args):
-    print('rabisco:', *args, file=sys.stderr, flush=True)
+    print('zkortes:', *args, file=sys.stderr, flush=True)
 
 
 # ---------------------------------------------------------------- geometria
@@ -490,13 +490,13 @@ class Selection(Gtk.ApplicationWindow):
     em dois cantos (mais cómodo no touchpad), escolhe a zona."""
 
     def __init__(self, app, texture, monitor, desktop):
-        super().__init__(application=app, title='Rabisco', decorated=False, css_classes=['rb-select'])
+        super().__init__(application=app, title='zKortes', decorated=False, css_classes=['zk-select'])
         geo = monitor.get_geometry()
         self.start = None    # primeiro canto
         self.by_click = False
         self.view = FrozenScreen(texture, (desktop.x - geo.x, desktop.y - geo.y, desktop.width, desktop.height))
         self.hint = Gtk.Label(label=HINT_SELECT, halign=Gtk.Align.CENTER, valign=Gtk.Align.START,
-                              can_target=False, css_classes=['rb-select-hint'])
+                              can_target=False, css_classes=['zk-select-hint'])
         overlay = Gtk.Overlay(child=self.view)
         overlay.add_overlay(self.hint)
         self.set_child(overlay)
@@ -586,7 +586,7 @@ class Selection(Gtk.ApplicationWindow):
 
 class Editor(Adw.ApplicationWindow):
     def __init__(self, app, image):
-        super().__init__(application=app, title='Rabisco')
+        super().__init__(application=app, title='zKortes')
         self.base = image
         self.iw, self.ih = image.get_width(), image.get_height()
         self.items, self.undone = [], []
@@ -617,7 +617,7 @@ class Editor(Adw.ApplicationWindow):
     # ---- interface
 
     def build_ui(self):
-        self.canvas = Gtk.DrawingArea(hexpand=True, vexpand=True, focusable=True, css_classes=['rb-canvas'])
+        self.canvas = Gtk.DrawingArea(hexpand=True, vexpand=True, focusable=True, css_classes=['zk-canvas'])
         self.canvas.set_draw_func(self.on_draw)
 
         drag = Gtk.GestureDrag(button=Gdk.BUTTON_PRIMARY)
@@ -665,7 +665,7 @@ class Editor(Adw.ApplicationWindow):
         self.tool_btns = {}
         first = None
         for tid, name, key, _, _ in TOOLS:
-            b = Gtk.ToggleButton(tooltip_text=f'{name} ({key.upper()})', css_classes=['rb-tool'],
+            b = Gtk.ToggleButton(tooltip_text=f'{name} ({key.upper()})', css_classes=['zk-tool'],
                                  can_focus=False, focus_on_click=False, child=icon_area(tool_painter(tid)))
             if first is None:
                 first = b
@@ -680,7 +680,7 @@ class Editor(Adw.ApplicationWindow):
         self.swatches = []
         first = None
         for i, (name, rgb) in enumerate(COLORS):
-            b = Gtk.ToggleButton(tooltip_text=f'{name} ({i + 1})', css_classes=['flat', 'rb-swatch'],
+            b = Gtk.ToggleButton(tooltip_text=f'{name} ({i + 1})', css_classes=['flat', 'zk-swatch'],
                                  can_focus=False, focus_on_click=False)
             area = icon_area(self.swatch_painter(rgb, b), 26)
             b.set_child(area)
@@ -694,13 +694,13 @@ class Editor(Adw.ApplicationWindow):
         center.append(self.colors_box)
 
         self.size_area = icon_area(self.paint_size)
-        self.size_btn = Gtk.Button(child=self.size_area, tooltip_text='Espessura (+ / −)', css_classes=['rb-tool'],
+        self.size_btn = Gtk.Button(child=self.size_area, tooltip_text='Espessura (+ / −)', css_classes=['zk-tool'],
                                    can_focus=False, focus_on_click=False)
         self.size_btn.connect('clicked', lambda *_: self.change_size(+1, wrap=True))
         center.append(self.size_btn)
         header.set_title_widget(center)
 
-        copy = Gtk.Button(label='Copiar', tooltip_text='Copiar a imagem (Ctrl+C)', css_classes=['suggested-action'],
+        copy = Gtk.Button(label='Copiar', tooltip_text='Copiar a imagem e fechar (Ctrl+C)', css_classes=['suggested-action'],
                           can_focus=False, focus_on_click=False)
         copy.connect('clicked', lambda *_: self.copy())
         header.pack_end(copy)
@@ -708,10 +708,10 @@ class Editor(Adw.ApplicationWindow):
                                          lambda *_: self.save_quick()))
 
         self.hint = Gtk.Label(label=HINT, xalign=0, hexpand=True, ellipsize=Pango.EllipsizeMode.END,
-                              css_classes=['dim-label', 'rb-hint'])
+                              css_classes=['dim-label', 'zk-hint'])
         footer = Gtk.Box()
         footer.append(self.hint)
-        footer.append(Gtk.Label(label='by zimutek', css_classes=['dim-label', 'rb-hint']))
+        footer.append(Gtk.Label(label='by zimutek', css_classes=['dim-label', 'zk-hint']))
 
         view = Adw.ToolbarView()
         view.add_top_bar(header)
@@ -720,7 +720,7 @@ class Editor(Adw.ApplicationWindow):
         self.set_content(view)
 
     def icon_button(self, icon, tip, cb):
-        b = Gtk.Button(icon_name=icon, tooltip_text=tip, css_classes=['rb-tool'], can_focus=False,
+        b = Gtk.Button(icon_name=icon, tooltip_text=tip, css_classes=['zk-tool'], can_focus=False,
                        focus_on_click=False)
         b.connect('clicked', cb)
         return b
@@ -1212,25 +1212,27 @@ class Editor(Adw.ApplicationWindow):
             self.commit()
 
     def copy(self):
+        """Ctrl+C ou o botão Copiar: a imagem vai para a área de transferência e o editor fecha,
+        para não se acumularem janelas. A cópia continua lá: quem a serve é a app residente."""
         self.finish_pending()
         self.put_on_clipboard()
-        self.toast('Copiado · cola com Ctrl+V')
+        self.close()
 
     def save_quick(self):
         self.finish_pending()
         folder = save_dir()
         stamp = time.strftime('%Y-%m-%d %H-%M-%S')
-        path = os.path.join(folder, f'Rabisco {stamp}.png')
+        path = os.path.join(folder, f'zKortes {stamp}.png')
         n = 1
         while os.path.exists(path):
             n += 1
-            path = os.path.join(folder, f'Rabisco {stamp} ({n}).png')
+            path = os.path.join(folder, f'zKortes {stamp} ({n}).png')
         self.write_png(path)
 
     def save_as(self):
         self.finish_pending()
         dialog = Gtk.FileDialog(title='Guardar imagem',
-                                initial_name=time.strftime('Rabisco %Y-%m-%d %H-%M-%S.png'),
+                                initial_name=time.strftime('zKortes %Y-%m-%d %H-%M-%S.png'),
                                 initial_folder=Gio.File.new_for_path(save_dir()))
 
         def done(dlg, result):
@@ -1290,6 +1292,18 @@ class App(Adw.Application):
             return
         if time.monotonic() - self.capturing_since < 30:
             return  # já há uma captura a caminho
+        self.capturing_since = time.monotonic()
+        # Com a extensão instalada (extensao/), o GNOME salta o flash branco desta captura. Sem ela a
+        # chamada falha logo e a captura segue na mesma, com flash.
+        self.get_dbus_connection().call('org.gnome.Shell', '/pt/zimutes/zKortes/Flash', 'pt.zimutes.zKortes.Flash',
+                                        'SaltarProximo', None, None, Gio.DBusCallFlags.NO_AUTO_START, 500, None,
+                                        self.on_flash_skipped)
+
+    def on_flash_skipped(self, bus, result):
+        try:
+            bus.call_finish(result)
+        except GLib.Error:
+            pass
         self.take_shot(Xdp.ScreenshotFlags.NONE)
 
     def take_shot(self, flags):
@@ -1318,7 +1332,7 @@ class App(Adw.Application):
             log('não consegui abrir', path, e.message)
         finally:
             if not remove_shot(path):
-                note = Gio.Notification.new('Rabisco: ficou um ficheiro por apagar')
+                note = Gio.Notification.new('zKortes: ficou um ficheiro por apagar')
                 note.set_body(f'A captura do ecrã inteiro está em {path}')
                 self.send_notification('captura-por-apagar', note)
 
