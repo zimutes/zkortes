@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Instala o zKortes para o utilizador atual (GNOME em Wayland):
 #   comando ~/.local/bin/zkortes, entrada no menu, arranque residente com a sessão, atalho de teclado
-#   e a extensão do GNOME que tira o flash branco.
+#   e a extensão do GNOME que tira o flash branco e mostra a contagem do temporizador.
 # Pode correr-se de novo depois de atualizar o código: reinicia a instância residente.
 # Outro atalho:  ZKORTES_ATALHO='<Super><Shift>s' ./instalar.sh
 set -euo pipefail
@@ -72,7 +72,7 @@ if [ "$(gsettings get org.gnome.shell.keybindings toggle-quick-settings)" = "['$
   echo "Nota: $ATALHO deixou de abrir as Definições rápidas (repor: gsettings reset org.gnome.shell.keybindings toggle-quick-settings)"
 fi
 
-# Extensão que salta o flash branco do GNOME nas capturas do zKortes. A shell só a carrega ao iniciar
+# Extensão que salta o flash branco do GNOME nas capturas do zKortes e mostra a contagem. A shell só a carrega ao iniciar
 # sessão, por isso é ativada pelas definições: o «gnome-extensions enable» recusa-a até lá.
 EXT="$HOME/.local/share/gnome-shell/extensions/$EXT_ID"
 nova=1; diff -rq "$DIR/extensao" "$EXT" >/dev/null 2>&1 && nova=0
@@ -93,4 +93,4 @@ setsid -f "$BIN" --background >/dev/null 2>&1 < /dev/null
 
 echo "zKortes instalado. Atalho: $ATALHO"
 echo "Na primeira captura o GNOME pede autorização para capturar o ecrã: escolhe Permitir."
-[ $nova = 0 ] || echo "O flash branco do GNOME desaparece quando terminares sessão e voltares a entrar."
+[ $nova = 0 ] || echo "A extensão do GNOME (sem flash branco, contagem no ecrã) só muda quando terminares sessão e voltares a entrar."

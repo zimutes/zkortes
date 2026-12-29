@@ -56,6 +56,12 @@ Durante a escolha da zona, **Enter** captura o ecrã inteiro.
 **Censurar** não desfoca nem pixeliza o original, o que às vezes se consegue reverter. Pinta blocos
 opacos de ruído aleatório à volta da cor média, por isso o texto tapado não fica na imagem.
 
+## Temporizador
+
+Para menus e tudo o que se fecha quando vais ao atalho. Durante a escolha da zona, carrega em **3**,
+**5** ou **0** (10 segundos), ou nos botões em baixo. O ecrã volta ao normal, a contagem aparece em
+baixo e no fim o ecrã congela outra vez. **Super+S** durante a contagem captura logo.
+
 ## Instalar
 
 Precisas de Python 3, PyGObject, pycairo, GTK 4.12+, libadwaita 1.4+ e libportal:
@@ -76,11 +82,22 @@ Instala só para o utilizador atual, sem root: o comando `zkortes`, a entrada no
 um processo em segundo plano que arranca com a sessão, para o atalho responder depressa.
 Não apagues a pasta, porque a app corre a partir dela. `./desinstalar.sh` desfaz tudo.
 
+Termina a sessão e volta a entrar uma vez, para o GNOME carregar a extensão de que se fala abaixo.
+
+Para atualizar, fecha os editores abertos (a app reinicia) e corre:
+
+```bash
+git pull && ./instalar.sh
+```
+
+Se o instalador disser que a extensão mudou, termina a sessão e volta a entrar.
+
 - **Super+S** abre normalmente as definições rápidas do GNOME, por isso o instalador liberta-o.
 - **O GNOME pisca o ecrã a branco** em todas as capturas, e as aplicações não o podem desligar. Uma
   pequena extensão da shell (`extensao/`) salta o flash só no zKortes; as capturas das outras
-  aplicações continuam a piscar. Entra no início de sessão seguinte e precisa do GNOME 50. Sem ela,
-  o resto funciona na mesma.
+  aplicações continuam a piscar. Também mostra a contagem do temporizador e, no fim, dá o teclado ao
+  zKortes. Entra no início de sessão seguinte e precisa do GNOME 50. Sem ela, a contagem é uma só
+  notificação e pode ser preciso clicar uma vez antes de escolher a zona.
 - **A primeira captura pede autorização** para capturar o ecrã. Escolhe *Permitir*. Se recusares,
   o zKortes usa a seleção do próprio GNOME. Para voltar a ser perguntado:
 

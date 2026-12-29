@@ -63,6 +63,7 @@ FREEHAND = {'pen', 'marker'}
 
 SMOOTHING = 0.35  # estabilizador: 1 = sem efeito; mais baixo = traço mais suave
 CLICK_SLOP = 4    # px de ecrã: um arrasto mais curto do que isto conta como clique
+TIMERS = {'3': 3, '5': 5, '0': 10}  # tecla durante a seleção: segundos até à captura
 
 CTRL = Gdk.ModifierType.CONTROL_MASK
 SHIFT = Gdk.ModifierType.SHIFT_MASK
@@ -85,6 +86,11 @@ CSS = """
 .zk-select { background: black; }
 .zk-select-hint { margin-top: 56px; padding: 9px 18px; border-radius: 999px;
                   color: white; background-color: rgba(0, 0, 0, 0.75); }
+.zk-timer { margin-bottom: 56px; padding: 6px 6px 6px 18px; border-radius: 999px;
+            color: white; background-color: rgba(0, 0, 0, 0.75); }
+.zk-timer button { min-height: 28px; padding: 0 12px; border-radius: 999px;
+                   color: white; background: rgba(255, 255, 255, 0.14); }
+.zk-timer button:hover { background: rgba(255, 255, 255, 0.3); }
 .zk-canvas { background-color: rgba(127, 127, 127, 0.12); }
 """
 
@@ -499,6 +505,14 @@ class Selection(Gtk.ApplicationWindow):
                               can_target=False, css_classes=['zk-select-hint'])
         overlay = Gtk.Overlay(child=self.view)
         overlay.add_overlay(self.hint)
+        self.timer = Gtk.Box(spacing=6, halign=Gtk.Align.CENTER, valign=Gtk.Align.END, css_classes=['zk-timer'])
+        self.timer.set_cursor_from_name('default')
+        self.timer.append(Gtk.Label(label='Capturar daqui a', margin_end=6))
+        for key, seconds in TIMERS.items():
+            b = Gtk.Button(label=f'{seconds} s', tooltip_text=f'Tecla {key}', can_focus=False, focus_on_click=False)
+            b.connect('clicked', lambda _, s: app.capture_in(s), seconds)
+            self.timer.append(b)
+        overlay.add_overlay(self.timer)
         self.set_child(overlay)
         self.set_cursor_from_name('crosshair')
 
@@ -536,7 +550,7 @@ class Selection(Gtk.ApplicationWindow):
     def on_press(self, gesture, x, y):
         if self.start is None:
             self.start = (round(x), round(y))
-            self.hint.set_visible(False)
+            self.show_tips(False)
         self.extend(x, y)
 
     def on_release(self, gesture, ox, oy):
@@ -551,10 +565,14 @@ class Selection(Gtk.ApplicationWindow):
         else:
             self.reset()
 
+    def show_tips(self, visible):
+        self.hint.set_visible(visible)
+        self.timer.set_visible(visible)
+
     def reset(self):
         self.start, self.by_click = None, False
         self.view.set_rect(None)
-        self.hint.set_visible(True)
+        self.show_tips(True)
 
     def back(self):
         if self.start is not None:
@@ -567,6 +585,8 @@ class Selection(Gtk.ApplicationWindow):
             self.back()
         elif keyval in (Gdk.KEY_Return, Gdk.KEY_KP_Enter, Gdk.KEY_space):
             self.finish((0, 0, self.view.get_width(), self.view.get_height()))
+        elif chr(Gdk.keyval_to_unicode(keyval)) in TIMERS:
+            self.get_application().capture_in(TIMERS[chr(Gdk.keyval_to_unicode(keyval))])
         else:
             return False
         return True
@@ -1262,6 +1282,7 @@ class App(Adw.Application):
         self.portal = None
         self.capturing_since = 0.0
         self.selection = []  # janelas da seleção em curso, uma por monitor
+        self.countdown = 0   # próximo passo do temporizador (id do GLib), 0 se não está a contar
 
     def do_startup(self):
         Adw.Application.do_startup(self)
@@ -1286,7 +1307,42 @@ class App(Adw.Application):
     def do_activate(self):
         self.capture()
 
+    def capture_in(self, seconds):
+        """Temporizador: devolve o ecrã, para dar tempo de abrir um menu, e captura no fim da contagem."""
+        self.end_selection()
+        self.tick(seconds, warn=True)
+
+    def tick(self, left, warn=False):
+        self.countdown = 0
+        if left < 0:
+            self.capture()
+            return
+        self.show_count(left, warn)
+        # O número sai do ecrã 300 ms antes da captura: a shell ainda o apaga com uma animação.
+        self.countdown = GLib.timeout_add({0: 300, 1: 700}.get(left, 1000), self.tick, left - 1)
+
+    def show_count(self, left, warn):
+        """Quem mostra a contagem é a extensão (extensao/): uma janela nossa tirava o foco à app que se
+        quer capturar. Sem ela fica uma notificação, retirada antes da captura."""
+        if left <= 1:
+            self.withdraw_notification('temporizador')
+
+        def done(bus, result):
+            try:
+                bus.call_finish(result)
+            except GLib.Error:
+                if warn:
+                    self.send_notification('temporizador', Gio.Notification.new(f'Captura daqui a {left} s'))
+
+        self.get_dbus_connection().call('org.gnome.Shell', '/pt/zimutes/zKortes/Flash', 'pt.zimutes.zKortes.Flash',
+                                        'Contagem', GLib.Variant('(u)', (left,)), None,
+                                        Gio.DBusCallFlags.NO_AUTO_START, 500, None, done)
+
     def capture(self):
+        if self.countdown:  # pedida outra vez durante a contagem: não espera mais
+            GLib.source_remove(self.countdown)
+            self.tick(0)
+            return
         if self.selection:
             self.selection[0].present()
             return

@@ -57,6 +57,13 @@ While choosing the area, **Enter** takes the whole screen.
 **Censor** does not blur or pixelate the original, which can sometimes be reversed. It paints
 opaque blocks of random noise around the average colour, so the hidden text isn't in the image.
 
+## Timer
+
+For menus and anything else that closes when you reach for the shortcut. While choosing the area,
+press **3**, **5** or **0** (10 seconds), or click the buttons at the bottom. You get the screen back,
+the countdown shows at the bottom, and then the screen freezes again. **Super+S** during the
+countdown takes the snip right away.
+
 ## Install
 
 You need Python 3, PyGObject, pycairo, GTK 4.12+, libadwaita 1.4+ and libportal:
@@ -77,10 +84,22 @@ It installs for the current user only, without root: a `zkortes` command, a menu
 shortcut, and a background process that starts with the session so that the shortcut is quick.
 Keep the folder, because the app runs from it. `./desinstalar.sh` undoes everything.
 
+Log out and back in once, so that GNOME loads the extension described below.
+
+To update, close any open editors (the app restarts) and run:
+
+```bash
+git pull && ./instalar.sh
+```
+
+If the installer says the extension changed, log out and back in.
+
 - **Super+S** normally opens GNOME's quick settings, so the installer frees it.
 - **GNOME flashes the screen white** on every screenshot, and apps can't turn that off. A small shell
   extension (`extensao/`) skips the flash for zKortes only, so other apps' screenshots still show it.
-  It loads the next time you log in, and needs GNOME 50. Without it, everything else still works.
+  It also shows the timer's countdown and gives zKortes the keyboard when the timer ends. It loads the
+  next time you log in, and needs GNOME 50. Without it, the countdown is a single notification and you
+  may have to click once before choosing the area.
 - **The first snip asks for permission** to take screenshots. Choose *Allow*. If you deny it,
   zKortes uses GNOME's own area selector instead. To be asked again:
 

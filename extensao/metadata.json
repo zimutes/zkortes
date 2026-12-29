@@ -1,7 +1,7 @@
 {
   "uuid": "zkortes@zimutes",
-  "name": "zKortes: sem flash",
-  "description": "Salta o flash branco do GNOME nas capturas pedidas pelo zKortes. As das outras aplicações continuam a piscar.",
+  "name": "zKortes",
+  "description": "Salta o flash branco do GNOME nas capturas pedidas pelo zKortes. As das outras aplicações continuam a piscar. Mostra também a contagem do temporizador.",
   "shell-version": ["50"],
   "url": "https://github.com/zimutes/zkortes"
 }
